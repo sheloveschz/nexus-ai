@@ -51,7 +51,7 @@
     <div class="side-bottom"><div class="profile"><div class="avatar">N</div><div><b style="font-size:12px">NEXUS User</b><small>Personal workspace</small></div></div></div>
   </aside>
   <main>
-    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" aria-label="Меню">☰</button><div class="model-select"><span class="status-dot"></span><span>NEXUS Core</span><span style="color:#63728a">·</span><span id="networkStatus" style="color:#8796ae">Бесплатный ИИ · Pollinations</span></div></div><div class="top-actions"><button class="icon-btn" id="clearChat">Очистить</button><button class="icon-btn" id="deviceCheck" title="Проверить возможности телефона">⚙</button></div></header>
+    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" aria-label="Меню">☰</button><div class="model-select"><span class="status-dot"></span><span>NEXUS Core</span><span style="color:#63728a">·</span><span id="networkStatus" style="color:#8796ae">Cloud AI · провайдер недоступен</span></div></div><div class="top-actions"><button class="icon-btn" id="clearChat">Очистить</button><button class="icon-btn" id="deviceCheck" title="Проверить возможности телефона">⚙</button></div></header>
     <section class="content">
       <section class="device-panel" id="devicePanel" aria-live="polite">
         <div class="device-head"><strong>Проверка устройства</strong><span id="deviceOverall" style="font-size:11px;color:#91a0b8">Не проверено</span></div>
@@ -73,7 +73,7 @@
         <button class="suggestion" data-prompt="Помоги написать и проверить код"><strong>⌁ Написать код</strong><span>Разработка, отладка и архитектура</span></button>
         <button class="suggestion" data-prompt="Предложи идеи для творчества и музыки"><strong>♫ Создать что-то новое</strong><span>Музыка, идеи и творческие задачи</span></button>
       </div>
-      <div class="composer-wrap"><form class="composer" id="chatForm"><textarea id="prompt" rows="2" placeholder="Напиши сообщение NEXUS AI..." aria-label="Сообщение"></textarea><div class="composer-tools"><div class="tools-left"><button class="tool-chip" type="button" title="Выбор модели появится в следующих версиях">✧ Модель: Auto</button><button class="tool-chip" type="button" title="Инструменты будут подключены позже">＋ Инструменты</button></div><button class="send" id="send" type="submit" aria-label="Отправить">↑</button></div></form><p class="disclaimer">NEXUS AI · Бесплатная облачная модель · История сохраняется на устройстве · Для ответов нужен интернет</p></div>
+      <div class="composer-wrap"><form class="composer" id="chatForm"><textarea id="prompt" rows="2" placeholder="Напиши сообщение NEXUS AI..." aria-label="Сообщение"></textarea><div class="composer-tools"><div class="tools-left"><button class="tool-chip" type="button" title="Выбор модели появится в следующих версиях">✧ Модель: Auto</button><button class="tool-chip" type="button" title="Инструменты будут подключены позже">＋ Инструменты</button></div><button class="send" id="send" type="submit" aria-label="Отправить">↑</button></div></form><p class="disclaimer">NEXUS AI · Облачный ИИ временно недоступен · История сохраняется на устройстве</p></div>
     </section>
   </main>
 </div>
@@ -96,7 +96,7 @@
     input.style.height='auto';
     turns++;
     send.disabled=true;
-    const pending=addMessage('NEXUS подключается к бесплатной модели…','assistant');
+    const pending=addMessage('NEXUS подключается к облачной модели…','assistant');
     const pendingBubble=pending.querySelector('.bubble');
     if(turns===1){
       const item=document.createElement('button');
@@ -132,6 +132,7 @@
         })
       });
       if(!response.ok){
+        if(response.status===402)throw new Error('Провайдер вернул 402: для этого API-запроса нет доступного баланса или бесплатного лимита. Это не ошибка твоего сообщения. NEXUS сохранит историю, но этому провайдеру сейчас нельзя отправить запрос без оплаты.');
         if(response.status===429)throw new Error('Сервис временно ограничил частоту запросов. Подожди немного и попробуй снова.');
         if(response.status===401||response.status===403)throw new Error('Бесплатный endpoint сейчас недоступен или изменил правила доступа.');
         throw new Error('Сервис ответил с ошибкой '+response.status+'. Попробуй позже.');
@@ -152,7 +153,7 @@
       send.disabled=false;
     }
   }
-  function updateNetworkStatus(){const status=document.getElementById('networkStatus');if(status)status.textContent=navigator.onLine?'Offline-ready · Online':'Offline mode';}
+  function updateNetworkStatus(){const status=document.getElementById('networkStatus');if(status)status.textContent=navigator.onLine?'Cloud AI · требуется доступ':'Offline · история доступна';}
   form.addEventListener('submit',e=>{e.preventDefault();submit();});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px';});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}});document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>submit(b.dataset.prompt)));document.getElementById('newChat').addEventListener('click',reset);document.getElementById('clearChat').addEventListener('click',reset);
   function reset(){messages.replaceChildren();try{localStorage.removeItem(STORAGE_KEY);}catch(error){}welcome.style.display='block';suggestions.style.display='grid';turns=0;input.value='';const first=history.querySelector('.history-item');if(first)first.classList.add('active');}
   async function runDeviceCheck(){
