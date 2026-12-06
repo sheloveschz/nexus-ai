@@ -25,6 +25,19 @@
     .suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 auto 24px;width:min(650px,100%)}.suggestion{background:#101725aa;border:1px solid var(--line);border-radius:13px;padding:14px 15px;text-align:left;color:#c8d4e8;transition:.2s}.suggestion:hover{border-color:#718bff66;background:#151f31}.suggestion strong{display:block;font-size:12px;margin-bottom:5px}.suggestion span{font-size:11px;color:#8190a8;line-height:1.5}
     .messages{display:flex;flex-direction:column;gap:18px;margin:0 0 24px}.message{display:flex;gap:12px;max-width:88%;animation:appear .25s ease}.message.user{align-self:flex-end;flex-direction:row-reverse}.message .bubble{padding:13px 16px;border:1px solid var(--line);background:#111927;border-radius:4px 15px 15px 15px;color:#dce6f5;line-height:1.65;font-size:14px;white-space:pre-wrap}.message.user .bubble{background:#1b2b4a;border-color:#718bff36;border-radius:15px 4px 15px 15px}.mini-avatar{width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:linear-gradient(145deg,#718dff,#3ed5df);display:grid;place-items:center;color:#07101b;font-size:10px;font-weight:800}.message.user .mini-avatar{background:#24334c;color:#b9c9e6}@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
     .composer-wrap{margin-top:auto}.composer{border:1px solid #839bdb35;background:#101725;border-radius:17px;padding:12px 13px 10px;box-shadow:0 15px 50px #0005;transition:.2s}.composer:focus-within{border-color:#7793ff88;box-shadow:0 0 0 3px #718bff12,0 15px 50px #0005}.composer textarea{width:100%;resize:none;min-height:54px;max-height:160px;background:transparent;border:0;outline:0;color:#eef4ff;padding:5px 5px 10px;font-size:14px;line-height:1.5}.composer textarea::placeholder{color:#68778f}.composer-tools{display:flex;align-items:center;justify-content:space-between}.tools-left{display:flex;align-items:center;gap:7px}.tool-chip{border:1px solid var(--line);background:#141e2e;color:#9eacc2;border-radius:8px;padding:6px 9px;font-size:11px}.send{border:0;background:linear-gradient(135deg,#8da5ff,#637af1 60%,#53cbdc);color:#07101b;border-radius:10px;width:36px;height:34px;font-size:18px;font-weight:700;box-shadow:0 4px 18px #627cff35}.send:disabled{opacity:.35;cursor:not-allowed}.disclaimer{text-align:center;color:#64728a;font-size:10px;margin:11px 0 0}.mobile-menu{display:none}
+    .device-panel{width:min(650px,100%);margin:0 auto 22px;padding:17px;border:1px solid #718bff35;border-radius:16px;background:linear-gradient(145deg,#121c30,#0e1522);display:none}
+    .device-panel.open{display:block;animation:appear .2s ease}
+    .device-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+    .device-head strong{font:600 14px 'Space Grotesk'}
+    .device-intro{font-size:12px;color:#8e9bb1;line-height:1.55;margin:0 0 13px}
+    .device-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .device-check{padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:#0b1220}
+    .device-check b{display:block;font-size:12px;margin-bottom:4px}
+    .device-check span{font-size:11px;color:#91a0b8;line-height:1.45}
+    .device-actions{display:flex;align-items:center;gap:9px;margin-top:12px;flex-wrap:wrap}
+    .device-run{border:0;border-radius:9px;padding:9px 12px;background:linear-gradient(135deg,#8da5ff,#53cbdc);color:#07101b;font-weight:700;font-size:12px}
+    .device-note{font-size:10px;color:#74839b;line-height:1.5;margin:10px 0 0}
+    @media(max-width:420px){.device-grid{grid-template-columns:1fr}}
     @media(max-width:720px){.app{grid-template-columns:1fr}aside{display:none}.topbar{height:59px;padding:0 16px}.mobile-menu{display:block}.content{padding:38px 16px 20px}.welcome{margin-top:auto}.suggestions{grid-template-columns:1fr}.message{max-width:96%}.top-actions .icon-btn:first-child{display:none}}
   </style>
 </head>
@@ -38,8 +51,20 @@
     <div class="side-bottom"><div class="profile"><div class="avatar">N</div><div><b style="font-size:12px">NEXUS User</b><small>Personal workspace</small></div></div></div>
   </aside>
   <main>
-    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" aria-label="Меню">☰</button><div class="model-select"><span class="status-dot"></span><span>NEXUS Core</span><span style="color:#63728a">·</span><span id="networkStatus" style="color:#8796ae">Offline-ready · Preview</span></div></div><div class="top-actions"><button class="icon-btn" id="clearChat">Очистить</button><button class="icon-btn" title="Настройки">⚙</button></div></header>
+    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" aria-label="Меню">☰</button><div class="model-select"><span class="status-dot"></span><span>NEXUS Core</span><span style="color:#63728a">·</span><span id="networkStatus" style="color:#8796ae">Offline-ready · Preview</span></div></div><div class="top-actions"><button class="icon-btn" id="clearChat">Очистить</button><button class="icon-btn" id="deviceCheck" title="Проверить возможности телефона">⚙</button></div></header>
     <section class="content">
+      <section class="device-panel" id="devicePanel" aria-live="polite">
+        <div class="device-head"><strong>Проверка устройства</strong><span id="deviceOverall" style="font-size:11px;color:#91a0b8">Не проверено</span></div>
+        <p class="device-intro">NEXUS проверит браузер, локальное хранилище и доступность графического ускорения. Проверка не скачивает модель и не отправляет данные.</p>
+        <div class="device-grid">
+          <div class="device-check"><b>WebGPU</b><span id="checkGpu">Ожидает проверки</span></div>
+          <div class="device-check"><b>Локальное хранилище</b><span id="checkStorage">Ожидает проверки</span></div>
+          <div class="device-check"><b>Офлайн-кэш</b><span id="checkCache">Ожидает проверки</span></div>
+          <div class="device-check"><b>Ресурсы устройства</b><span id="checkDevice">Ожидает проверки</span></div>
+        </div>
+        <div class="device-actions"><button class="device-run" id="runDeviceCheck">Проверить ещё раз</button></div>
+        <p class="device-note" id="deviceAdvice">Это предварительная диагностика. Она не гарантирует, что конкретная языковая модель запустится на устройстве.</p>
+      </section>
       <div class="welcome" id="welcome"><div class="orb-wrap"><div class="orb-ring"></div><div class="orb"></div></div><h1>Твой интеллект.<br><span class="gradient">Без границ.</span></h1><p>NEXUS AI объединяет идеи, знания и инструменты в одном пространстве. С чего начнём сегодня?</p></div>
       <div class="messages" id="messages"></div>
       <div class="suggestions" id="suggestions">
@@ -63,6 +88,56 @@
   function updateNetworkStatus(){const status=document.getElementById('networkStatus');if(status)status.textContent=navigator.onLine?'Offline-ready · Online':'Offline mode';}
   form.addEventListener('submit',e=>{e.preventDefault();submit();});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px';});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}});document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>submit(b.dataset.prompt)));document.getElementById('newChat').addEventListener('click',reset);document.getElementById('clearChat').addEventListener('click',reset);
   function reset(){messages.replaceChildren();try{localStorage.removeItem(STORAGE_KEY);}catch(error){}welcome.style.display='block';suggestions.style.display='grid';turns=0;input.value='';const first=history.querySelector('.history-item');if(first)first.classList.add('active');}
+  async function runDeviceCheck(){
+    const overall=document.getElementById('deviceOverall');
+    const gpu=document.getElementById('checkGpu');
+    const storage=document.getElementById('checkStorage');
+    const cache=document.getElementById('checkCache');
+    const device=document.getElementById('checkDevice');
+    const advice=document.getElementById('deviceAdvice');
+    overall.textContent='Проверяем…';
+    gpu.textContent='Проверяем доступность ускорения…';
+    storage.textContent='Проверяем…';
+    cache.textContent='Проверяем…';
+    device.textContent='Собираем доступные сведения…';
+    let gpuAvailable=false;
+    try{
+      if(!('gpu' in navigator)){gpu.textContent='WebGPU не обнаружен в этом браузере.';}
+      else{
+        const adapter=await navigator.gpu.requestAdapter();
+        gpuAvailable=Boolean(adapter);
+        gpu.textContent=gpuAvailable?'Графический адаптер доступен.':'Браузер видит WebGPU, но адаптер недоступен.';
+      }
+    }catch(error){gpu.textContent='Проверка WebGPU не удалась: '+(error?.message||'ошибка браузера');}
+    try{
+      const estimate=await navigator.storage?.estimate?.();
+      if(estimate){
+        const free=typeof estimate.quota==='number'?Math.max(0,estimate.quota-(estimate.usage||0)):null;
+        const gb=free===null?'объём не сообщается':(free/1024/1024/1024).toFixed(2)+' ГБ доступно примерно';
+        storage.textContent='Локальное хранилище доступно; '+gb+'.';
+      }else storage.textContent='Оценка объёма хранилища не поддерживается.';
+    }catch(error){storage.textContent='Не удалось получить оценку хранилища.';}
+    const sw=('serviceWorker' in navigator);
+    const controller=Boolean(navigator.serviceWorker?.controller);
+    cache.textContent=sw?(controller?'Офлайн-оболочка активна.':'Service Worker поддерживается; кэш может ещё устанавливаться.'):'Service Worker не поддерживается.';
+    const cores=navigator.hardwareConcurrency||null;
+    const memory=navigator.deviceMemory||null;
+    const details=[];
+    if(cores)details.push(cores+' логических ядер');
+    if(memory)details.push(memory+' ГБ памяти (приблизительно)');
+    if(window.matchMedia?.('(display-mode: standalone)').matches)details.push('установленное приложение');
+    device.textContent=details.length?details.join(' · '):'Браузер ограничивает сведения об оборудовании.';
+    overall.textContent=gpuAvailable?'WebGPU найден':'Нужна проверка совместимости';
+    advice.textContent=gpuAvailable
+      ?'Хороший знак: браузер предоставляет WebGPU. Это ещё не означает, что телефон потянет большую языковую модель. Следующий шаг — тест маленькой модели и оценка памяти.'
+      :'Локальный запуск языковой модели через WebGPU сейчас не подтверждён. Интерфейс и сохранённая история могут работать офлайн; для ИИ понадобится совместимый движок или отдельное мобильное приложение.';
+  }
+  document.getElementById('deviceCheck').addEventListener('click',()=>{
+    const panel=document.getElementById('devicePanel');
+    panel.classList.toggle('open');
+    if(panel.classList.contains('open'))runDeviceCheck();
+  });
+  document.getElementById('runDeviceCheck').addEventListener('click',runDeviceCheck);
   restoreConversation();updateNetworkStatus();window.addEventListener('online',updateNetworkStatus);window.addEventListener('offline',updateNetworkStatus);
   if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('NEXUS offline setup unavailable',error)));}
 </script>
