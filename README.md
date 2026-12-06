@@ -25,8 +25,8 @@ Never put provider API keys in frontend code or commit them to this repository. 
 ## Roadmap
 
 1. Chat UI and responsive layout
-2. FastAPI backend and secure model gateway
-3. Real model integration
+2. Replace the temporary public endpoint with a secure, configurable model gateway
+3. Add provider selection and optional user-managed API connections
 4. Conversation persistence and memory controls
 5. Tool integrations and voice
 
@@ -35,7 +35,9 @@ Never put provider API keys in frontend code or commit them to this repository. 
 The project now includes an installable PWA shell:
 - `manifest.webmanifest` and `icon.svg` provide app metadata and icon.
 - `sw.js` caches the application shell for repeat visits without a network connection.
-- Chat messages are saved locally in the browser on the current device.\n- When online, chat requests are sent to the free, rate-limited Pollinations Classic API without an API key. Do not send passwords, personal details, or confidential information.\n- Offline mode saves messages but cannot generate AI replies.
+- Chat messages are saved locally in the browser on the current device. 
+- When online, chat requests are sent to the free, rate-limited Pollinations Classic API without an API key. Do not send passwords, personal details, or confidential information. 
+- Offline mode saves messages but cannot generate AI replies.
 - The interface shows whether the device is online or offline.
 
 ### Install on iPhone
