@@ -51,7 +51,7 @@
     <div class="side-bottom"><div class="profile"><div class="avatar">N</div><div><b style="font-size:12px">NEXUS User</b><small>Personal workspace</small></div></div></div>
   </aside>
   <main>
-    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" aria-label="Меню">☰</button><div class="model-select"><span class="status-dot"></span><span>NEXUS Core</span><span style="color:#63728a">·</span><span id="networkStatus" style="color:#8796ae">Offline-ready · Preview</span></div></div><div class="top-actions"><button class="icon-btn" id="clearChat">Очистить</button><button class="icon-btn" id="deviceCheck" title="Проверить возможности телефона">⚙</button></div></header>
+    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" aria-label="Меню">☰</button><div class="model-select"><span class="status-dot"></span><span>NEXUS Core</span><span style="color:#63728a">·</span><span id="networkStatus" style="color:#8796ae">Бесплатный ИИ · Pollinations</span></div></div><div class="top-actions"><button class="icon-btn" id="clearChat">Очистить</button><button class="icon-btn" id="deviceCheck" title="Проверить возможности телефона">⚙</button></div></header>
     <section class="content">
       <section class="device-panel" id="devicePanel" aria-live="polite">
         <div class="device-head"><strong>Проверка устройства</strong><span id="deviceOverall" style="font-size:11px;color:#91a0b8">Не проверено</span></div>
@@ -73,7 +73,7 @@
         <button class="suggestion" data-prompt="Помоги написать и проверить код"><strong>⌁ Написать код</strong><span>Разработка, отладка и архитектура</span></button>
         <button class="suggestion" data-prompt="Предложи идеи для творчества и музыки"><strong>♫ Создать что-то новое</strong><span>Музыка, идеи и творческие задачи</span></button>
       </div>
-      <div class="composer-wrap"><form class="composer" id="chatForm"><textarea id="prompt" rows="2" placeholder="Напиши сообщение NEXUS AI..." aria-label="Сообщение"></textarea><div class="composer-tools"><div class="tools-left"><button class="tool-chip" type="button" title="Выбор модели появится в следующих версиях">✧ Модель: Auto</button><button class="tool-chip" type="button" title="Инструменты будут подключены позже">＋ Инструменты</button></div><button class="send" id="send" type="submit" aria-label="Отправить">↑</button></div></form><p class="disclaimer">NEXUS AI · Интерфейс и история доступны офлайн; локальная ИИ-модель — следующий этап</p></div>
+      <div class="composer-wrap"><form class="composer" id="chatForm"><textarea id="prompt" rows="2" placeholder="Напиши сообщение NEXUS AI..." aria-label="Сообщение"></textarea><div class="composer-tools"><div class="tools-left"><button class="tool-chip" type="button" title="Выбор модели появится в следующих версиях">✧ Модель: Auto</button><button class="tool-chip" type="button" title="Инструменты будут подключены позже">＋ Инструменты</button></div><button class="send" id="send" type="submit" aria-label="Отправить">↑</button></div></form><p class="disclaimer">NEXUS AI · Бесплатная облачная модель · История сохраняется на устройстве · Для ответов нужен интернет</p></div>
     </section>
   </main>
 </div>
@@ -84,7 +84,74 @@
   function saveConversation(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify([...messages.querySelectorAll('.message')].map(row=>({role:row.classList.contains('user')?'user':'assistant',content:row.querySelector('.bubble')?.textContent||''}))));}catch(error){console.warn('NEXUS: conversation could not be saved',error);}}
   function addMessage(text,role,save=true){const row=document.createElement('div');row.className='message '+role;const avatar=document.createElement('div');avatar.className='mini-avatar';avatar.textContent=role==='user'?'Я':'N';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(avatar,bubble);messages.append(row);if(save)saveConversation();row.scrollIntoView({behavior:'smooth',block:'nearest'});}
   function restoreConversation(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(!Array.isArray(saved)||!saved.length)return;welcome.style.display='none';suggestions.style.display='none';saved.slice(-60).forEach(item=>{if(item&&['user','assistant'].includes(item.role)&&typeof item.content==='string')addMessage(item.content,item.role,false);});turns=saved.filter(item=>item?.role==='user').length;if(turns){const latest=saved.filter(item=>item?.role==='user').at(-1);const item=document.createElement('button');item.className='history-item active';item.textContent='✦  '+(latest?.content||'Диалог').slice(0,27);history.replaceChildren(item);}}catch(error){console.warn('NEXUS: saved conversation could not be restored',error);}}
-  function submit(text){const value=(text??input.value).trim();if(!value)return;welcome.style.display='none';suggestions.style.display='none';addMessage(value,'user');input.value='';input.style.height='auto';turns++;send.disabled=true;setTimeout(()=>{addMessage(navigator.onLine?'NEXUS AI пока работает в режиме интерфейса: локальная языковая модель ещё не подключена. История сохраняется на этом устройстве.':'Ты сейчас офлайн. Сообщение сохранено на устройстве, но для ответа настоящей локальной модели её ещё нужно будет установить в NEXUS AI.','assistant');send.disabled=false;},250);if(turns===1){const item=document.createElement('button');item.className='history-item active';item.textContent='✦  '+value.slice(0,27);history.prepend(item);}}
+  const AI_ENDPOINT='https://text.pollinations.ai/openai';
+  let activeRequest=null;
+  async function submit(text){
+    const value=(text??input.value).trim();
+    if(!value||send.disabled)return;
+    welcome.style.display='none';
+    suggestions.style.display='none';
+    addMessage(value,'user');
+    input.value='';
+    input.style.height='auto';
+    turns++;
+    send.disabled=true;
+    const pending=addMessage('NEXUS подключается к бесплатной модели…','assistant');
+    const pendingBubble=pending.querySelector('.bubble');
+    if(turns===1){
+      const item=document.createElement('button');
+      item.className='history-item active';
+      item.textContent='✦  '+value.slice(0,27);
+      history.prepend(item);
+    }
+    if(!navigator.onLine){
+      pendingBubble.textContent='Ты сейчас офлайн. Сообщение сохранено на устройстве, но облачная модель требует интернет. Когда подключение появится, отправь сообщение ещё раз.';
+      saveConversation();
+      send.disabled=false;
+      return;
+    }
+    const controller=new AbortController();
+    activeRequest=controller;
+    const timeout=setTimeout(()=>controller.abort(),90000);
+    try{
+      const conversation=[...messages.querySelectorAll('.message')].slice(-21).map(row=>({
+        role:row.classList.contains('user')?'user':'assistant',
+        content:row.querySelector('.bubble')?.textContent||''
+      })).filter(item=>item.content&&item.content!=='NEXUS подключается к бесплатной модели…');
+      const response=await fetch(AI_ENDPOINT,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        signal:controller.signal,
+        body:JSON.stringify({
+          model:'openai',
+          messages:[
+            {role:'system',content:'Ты — NEXUS AI, дружелюбный и полезный ИИ-помощник. Отвечай на языке пользователя, обычно на русском. Объясняй понятно, честно обозначай ограничения и не выдумывай факты. Соблюдай безопасные и возрастно-подходящие границы общения.'},
+            ...conversation
+          ],
+          temperature:0.7
+        })
+      });
+      if(!response.ok){
+        if(response.status===429)throw new Error('Сервис временно ограничил частоту запросов. Подожди немного и попробуй снова.');
+        if(response.status===401||response.status===403)throw new Error('Бесплатный endpoint сейчас недоступен или изменил правила доступа.');
+        throw new Error('Сервис ответил с ошибкой '+response.status+'. Попробуй позже.');
+      }
+      const data=await response.json();
+      const answer=data?.choices?.[0]?.message?.content;
+      if(typeof answer!=='string'||!answer.trim())throw new Error('Модель вернула пустой ответ. Попробуй ещё раз.');
+      pendingBubble.textContent=answer.trim();
+      saveConversation();
+    }catch(error){
+      pendingBubble.textContent=error?.name==='AbortError'
+        ?'Модель отвечает слишком долго. Проверь интернет и попробуй ещё раз.'
+        :'Не удалось получить ответ: '+(error?.message||'ошибка соединения')+'\\n\\nТвоё сообщение осталось в истории. Попробуй повторить запрос позже.';
+      saveConversation();
+    }finally{
+      clearTimeout(timeout);
+      if(activeRequest===controller)activeRequest=null;
+      send.disabled=false;
+    }
+  }
   function updateNetworkStatus(){const status=document.getElementById('networkStatus');if(status)status.textContent=navigator.onLine?'Offline-ready · Online':'Offline mode';}
   form.addEventListener('submit',e=>{e.preventDefault();submit();});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px';});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}});document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>submit(b.dataset.prompt)));document.getElementById('newChat').addEventListener('click',reset);document.getElementById('clearChat').addEventListener('click',reset);
   function reset(){messages.replaceChildren();try{localStorage.removeItem(STORAGE_KEY);}catch(error){}welcome.style.display='block';suggestions.style.display='grid';turns=0;input.value='';const first=history.querySelector('.history-item');if(first)first.classList.add('active');}
