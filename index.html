@@ -51,7 +51,7 @@
     <div class="side-bottom"><div class="profile"><div class="avatar">N</div><div><b style="font-size:12px">NEXUS User</b><small>Personal workspace</small></div></div></div>
   </aside>
   <main>
-    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" aria-label="Меню">☰</button><div class="model-select"><span class="status-dot"></span><span>NEXUS Core</span><span style="color:#63728a">·</span><span id="networkStatus" style="color:#8796ae">Cloud AI · провайдер недоступен</span></div></div><div class="top-actions"><button class="icon-btn" id="clearChat">Очистить</button><button class="icon-btn" id="apiSettings" title="Настроить подключение ИИ">API</button><button class="icon-btn" id="deviceCheck" title="Проверить возможности телефона">⚙</button></div></header>
+    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" aria-label="Меню">☰</button><div class="model-select"><span class="status-dot"></span><span>NEXUS Core</span><span style="color:#63728a">·</span><span id="networkStatus" style="color:#8796ae">Cloud AI · провайдер недоступен</span></div></div><div class="top-actions"><button class="icon-btn" id="clearChat">Очистить</button><button class="icon-btn" id="deviceCheck" title="Проверить возможности телефона">⚙</button></div></header>
     <section class="content">
       <section class="device-panel" id="devicePanel" aria-live="polite">
         <div class="device-head"><strong>Проверка устройства</strong><span id="deviceOverall" style="font-size:11px;color:#91a0b8">Не проверено</span></div>
@@ -104,7 +104,7 @@
       item.textContent='✦  '+value.slice(0,27);
       history.prepend(item);
     }
-    if(!AI_ENDPOINT){\n      pendingBubble.textContent='Чтобы включить облачный ИИ, сначала настрой сервер NEXUS. Нажми API в верхней панели и укажи адрес своего Cloudflare Worker. История останется на устройстве.';\n      saveConversation();\n      send.disabled=false;\n      return;\n    }\n    if(!navigator.onLine){
+    if(!AI_ENDPOINT){\n      pendingBubble.textContent='Облачный ИИ пока не подключён. История сохраняется на устройстве. Для подключения нужен совместимый серверный провайдер.';\n      saveConversation();\n      send.disabled=false;\n      return;\n    }\n    if(!navigator.onLine){
       pendingBubble.textContent='Ты сейчас офлайн. Сообщение сохранено на устройстве, но облачная модель требует интернет. Когда подключение появится, отправь сообщение ещё раз.';
       saveConversation();
       send.disabled=false;
@@ -154,7 +154,7 @@
     }
   }
   function updateNetworkStatus(){const status=document.getElementById('networkStatus');if(status)status.textContent=navigator.onLine?'Cloud AI · требуется доступ':'Offline · история доступна';}
-  document.getElementById('apiSettings').addEventListener('click',()=>{\n    const current=AI_ENDPOINT;\n    const entered=window.prompt('Вставь URL опубликованного Cloudflare Worker (например, https://nexus-ai-api.ТВОЙ-АККАУНТ.workers.dev). Это адрес сервера, НЕ API-ключ.',current);\n    if(entered===null)return;\n    const candidate=entered.trim();\n    if(!candidate){AI_ENDPOINT='';try{localStorage.removeItem('nexus-ai-worker-url');}catch(error){};alert('Адрес сервера удалён.');return;}\n    try{const parsed=new URL(candidate);if(parsed.protocol!=='https:'||!parsed.hostname.endsWith('.workers.dev'))throw new Error('Use an HTTPS workers.dev URL');AI_ENDPOINT=parsed.origin+parsed.pathname.replace(/\\/$/,'');localStorage.setItem('nexus-ai-worker-url',AI_ENDPOINT);alert('Адрес NEXUS Worker сохранён на этом устройстве.');}\n    catch(error){alert('Неверный адрес. Нужен HTTPS URL опубликованного Cloudflare Worker.');}\n  });\n  form.addEventListener('submit',e=>{e.preventDefault();submit();});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px';});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}});document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>submit(b.dataset.prompt)));document.getElementById('newChat').addEventListener('click',reset);document.getElementById('clearChat').addEventListener('click',reset);
+  form.addEventListener('submit',e=>{e.preventDefault();submit();});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px';});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}});document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>submit(b.dataset.prompt)));document.getElementById('newChat').addEventListener('click',reset);document.getElementById('clearChat').addEventListener('click',reset);
   function reset(){messages.replaceChildren();try{localStorage.removeItem(STORAGE_KEY);}catch(error){}welcome.style.display='block';suggestions.style.display='grid';turns=0;input.value='';const first=history.querySelector('.history-item');if(first)first.classList.add('active');}
   async function runDeviceCheck(){
     const overall=document.getElementById('deviceOverall');
