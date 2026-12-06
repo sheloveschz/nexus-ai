@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080b12" />
+  <meta name="description" content="NEXUS AI — единое пространство для идей, знаний и проектов." />
+  <title>NEXUS AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#080b12;--panel:#0d121c;--panel2:#111927;--line:rgba(160,184,220,.11);--muted:#8491a8;--text:#eef4ff;--blue:#6c8cff;--cyan:#5be3ed}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 55% -20%,rgba(55,91,180,.2),transparent 42%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+    button,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:258px 1fr;min-height:100vh}
+    aside{border-right:1px solid var(--line);background:rgba(9,13,21,.88);padding:22px 16px;display:flex;flex-direction:column;gap:26px}
+    .brand{display:flex;align-items:center;gap:11px;padding:3px 8px}.logo{width:37px;height:37px;border-radius:12px;background:linear-gradient(145deg,#8ca4ff,#5369e9 55%,#35d7df);display:grid;place-items:center;color:#07101b;font-weight:800;font-family:'Space Grotesk';box-shadow:0 0 28px #627cff45}.brand-name{font:700 17px 'Space Grotesk';letter-spacing:1.6px}.brand-sub{font-size:10px;color:#7e8ba2;letter-spacing:2.1px;margin-top:2px}
+    .new-chat{width:100%;border:1px solid #718bff55;background:#18223a;color:#eaf0ff;padding:12px;border-radius:12px;text-align:left;font-weight:600;transition:.2s}.new-chat:hover{background:#202f50;border-color:#7893ff}
+    .side-label{font-size:10px;letter-spacing:1.7px;color:#718099;text-transform:uppercase;padding:0 9px;margin-bottom:-14px}.history{display:flex;flex-direction:column;gap:5px}.history-item{padding:10px 11px;border:0;border-radius:9px;color:#9eabc0;background:transparent;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.history-item:hover,.history-item.active{background:#151e2e;color:#edf3ff}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:15px}.profile{display:flex;align-items:center;gap:10px;padding:8px}.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#3d557e,#17263e);display:grid;place-items:center;font-size:12px}.profile small{display:block;color:#718099;font-size:11px;margin-top:2px}
+    main{min-width:0;display:flex;flex-direction:column;min-height:100vh}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#090e18a8;backdrop-filter:blur(16px)}.model-select{display:flex;align-items:center;gap:9px;color:#dce6f8;font-size:13px}.status-dot{width:7px;height:7px;border-radius:50%;background:#61dcb5;box-shadow:0 0 10px #61dcb5}.top-actions{display:flex;gap:9px}.icon-btn{border:1px solid var(--line);background:#101725;color:#aab8cf;border-radius:10px;padding:8px 11px}
+    .content{width:min(900px,100%);margin:0 auto;padding:48px 28px 30px;flex:1;display:flex;flex-direction:column}.welcome{text-align:center;margin:auto auto 34px;max-width:660px}.orb-wrap{width:92px;height:92px;margin:0 auto 25px;position:relative;display:grid;place-items:center}.orb{width:68px;height:68px;border-radius:24px;transform:rotate(45deg);background:linear-gradient(145deg,#9db4ff 0%,#637bfa 48%,#43dbe1 100%);box-shadow:0 0 55px #637cff55, inset 0 0 18px #ffffff66;position:relative}.orb:after{content:"";position:absolute;inset:13px;border:1px solid #ffffff88;border-radius:11px}.orb-ring{position:absolute;inset:0;border:1px solid #7795ff40;border-radius:50%;animation:pulse 4s ease-in-out infinite}.orb-ring:after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#65e4ec;top:8px;left:13px;box-shadow:0 0 14px #65e4ec}@keyframes pulse{50%{transform:scale(1.13);opacity:.45}}
+    h1{font:600 clamp(30px,5vw,43px) 'Space Grotesk';letter-spacing:-1.6px;margin:0 0 12px}.gradient{background:linear-gradient(90deg,#f1f5ff,#9db4ff 55%,#69e1e7);background-clip:text;-webkit-background-clip:text;color:transparent}.welcome p{color:#8e9bb1;line-height:1.7;font-size:14px;margin:0 auto;max-width:510px}
+    .suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 auto 24px;width:min(650px,100%)}.suggestion{background:#101725aa;border:1px solid var(--line);border-radius:13px;padding:14px 15px;text-align:left;color:#c8d4e8;transition:.2s}.suggestion:hover{border-color:#718bff66;background:#151f31}.suggestion strong{display:block;font-size:12px;margin-bottom:5px}.suggestion span{font-size:11px;color:#8190a8;line-height:1.5}
+    .messages{display:flex;flex-direction:column;gap:18px;margin:0 0 24px}.message{display:flex;gap:12px;max-width:88%;animation:appear .25s ease}.message.user{align-self:flex-end;flex-direction:row-reverse}.message .bubble{padding:13px 16px;border:1px solid var(--line);background:#111927;border-radius:4px 15px 15px 15px;color:#dce6f5;line-height:1.65;font-size:14px;white-space:pre-wrap}.message.user .bubble{background:#1b2b4a;border-color:#718bff36;border-radius:15px 4px 15px 15px}.mini-avatar{width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:linear-gradient(145deg,#718dff,#3ed5df);display:grid;place-items:center;color:#07101b;font-size:10px;font-weight:800}.message.user .mini-avatar{background:#24334c;color:#b9c9e6}@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+    .composer-wrap{margin-top:auto}.composer{border:1px solid #839bdb35;background:#101725;border-radius:17px;padding:12px 13px 10px;box-shadow:0 15px 50px #0005;transition:.2s}.composer:focus-within{border-color:#7793ff88;box-shadow:0 0 0 3px #718bff12,0 15px 50px #0005}.composer textarea{width:100%;resize:none;min-height:54px;max-height:160px;background:transparent;border:0;outline:0;color:#eef4ff;padding:5px 5px 10px;font-size:14px;line-height:1.5}.composer textarea::placeholder{color:#68778f}.composer-tools{display:flex;align-items:center;justify-content:space-between}.tools-left{display:flex;align-items:center;gap:7px}.tool-chip{border:1px solid var(--line);background:#141e2e;color:#9eacc2;border-radius:8px;padding:6px 9px;font-size:11px}.send{border:0;background:linear-gradient(135deg,#8da5ff,#637af1 60%,#53cbdc);color:#07101b;border-radius:10px;width:36px;height:34px;font-size:18px;font-weight:700;box-shadow:0 4px 18px #627cff35}.send:disabled{opacity:.35;cursor:not-allowed}.disclaimer{text-align:center;color:#64728a;font-size:10px;margin:11px 0 0}.mobile-menu{display:none}
+    @media(max-width:720px){.app{grid-template-columns:1fr}aside{display:none}.topbar{height:59px;padding:0 16px}.mobile-menu{display:block}.content{padding:38px 16px 20px}.welcome{margin-top:auto}.suggestions{grid-template-columns:1fr}.message{max-width:96%}.top-actions .icon-btn:first-child{display:none}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">N</div><div><div class="brand-name">NEXUS AI</div><div class="brand-sub">INTELLIGENCE SYSTEM</div></div></div>
+    <button class="new-chat" id="newChat">＋ &nbsp; Новый диалог</button>
+    <div class="side-label">Рабочее пространство</div>
+    <div class="history" id="history"><button class="history-item active">✦ &nbsp; Новый диалог</button></div>
+    <div class="side-bottom"><div class="profile"><div class="avatar">N</div><div><b style="font-size:12px">NEXUS User</b><small>Personal workspace</small></div></div></div>
+  </aside>
+  <main>
+    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" aria-label="Меню">☰</button><div class="model-select"><span class="status-dot"></span><span>NEXUS Core</span><span style="color:#63728a">·</span><span style="color:#8796ae">Preview</span></div></div><div class="top-actions"><button class="icon-btn" id="clearChat">Очистить</button><button class="icon-btn" title="Настройки">⚙</button></div></header>
+    <section class="content">
+      <div class="welcome" id="welcome"><div class="orb-wrap"><div class="orb-ring"></div><div class="orb"></div></div><h1>Твой интеллект.<br><span class="gradient">Без границ.</span></h1><p>NEXUS AI объединяет идеи, знания и инструменты в одном пространстве. С чего начнём сегодня?</p></div>
+      <div class="messages" id="messages"></div>
+      <div class="suggestions" id="suggestions">
+        <button class="suggestion" data-prompt="Помоги придумать и спланировать новый проект"><strong>✧ Запустить проект</strong><span>От идеи до понятного плана действий</span></button>
+        <button class="suggestion" data-prompt="Объясни сложную тему простыми словами"><strong>⌘ Разобраться в теме</strong><span>Понятные объяснения и примеры</span></button>
+        <button class="suggestion" data-prompt="Помоги написать и проверить код"><strong>⌁ Написать код</strong><span>Разработка, отладка и архитектура</span></button>
+        <button class="suggestion" data-prompt="Предложи идеи для творчества и музыки"><strong>♫ Создать что-то новое</strong><span>Музыка, идеи и творческие задачи</span></button>
+      </div>
+      <div class="composer-wrap"><form class="composer" id="chatForm"><textarea id="prompt" rows="2" placeholder="Напиши сообщение NEXUS AI..." aria-label="Сообщение"></textarea><div class="composer-tools"><div class="tools-left"><button class="tool-chip" type="button" title="Выбор модели появится в следующих версиях">✧ Модель: Auto</button><button class="tool-chip" type="button" title="Инструменты будут подключены позже">＋ Инструменты</button></div><button class="send" id="send" type="submit" aria-label="Отправить">↑</button></div></form><p class="disclaimer">NEXUS AI Preview · Подключение языковой модели появится на следующем этапе</p></div>
+    </section>
+  </main>
+</div>
+<script>
+  const form=document.getElementById('chatForm'),input=document.getElementById('prompt'),messages=document.getElementById('messages'),welcome=document.getElementById('welcome'),suggestions=document.getElementById('suggestions'),send=document.getElementById('send'),history=document.getElementById('history');
+  let turns=0;
+  function addMessage(text,role){const row=document.createElement('div');row.className='message '+role;const avatar=document.createElement('div');avatar.className='mini-avatar';avatar.textContent=role==='user'?'Я':'N';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(avatar,bubble);messages.append(row);row.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  function submit(text){const value=(text??input.value).trim();if(!value)return;welcome.style.display='none';suggestions.style.display='none';addMessage(value,'user');input.value='';input.style.height='auto';turns++;send.disabled=true;setTimeout(()=>{addMessage('Я — интерфейс NEXUS AI Preview. Чат и отправка сообщений уже работают, но языковая модель пока не подключена. Следующий этап — настроить защищённый backend и подключить ИИ через API. Не добавляй секретные API-ключи в этот сайт или публичный репозиторий.','assistant');send.disabled=false;},350);if(turns===1){const item=document.createElement('button');item.className='history-item active';item.textContent='✦  '+value.slice(0,27);history.prepend(item);}}
+  form.addEventListener('submit',e=>{e.preventDefault();submit();});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px';});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}});document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>submit(b.dataset.prompt)));document.getElementById('newChat').addEventListener('click',reset);document.getElementById('clearChat').addEventListener('click',reset);
+  function reset(){messages.replaceChildren();welcome.style.display='block';suggestions.style.display='grid';turns=0;input.value='';const first=history.querySelector('.history-item');if(first)first.classList.add('active');}
+</script>
+</body>
+</html>
