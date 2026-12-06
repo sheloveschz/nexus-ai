@@ -4,7 +4,7 @@ NEXUS AI is a hybrid AI workspace: a custom web experience with a backend that c
 
 ## Current status
 
-**Preview 0.1** — responsive chat interface scaffold. The current chat is a UI preview and does not call a language model yet.
+**Preview 0.2** — responsive chat interface connected to the Pollinations Classic text API. The free anonymous endpoint is rate-limited and may be unavailable or change without notice; it is not an OpenAI or ChatGPT API.
 
 ## Run locally
 
@@ -35,7 +35,7 @@ Never put provider API keys in frontend code or commit them to this repository. 
 The project now includes an installable PWA shell:
 - `manifest.webmanifest` and `icon.svg` provide app metadata and icon.
 - `sw.js` caches the application shell for repeat visits without a network connection.
-- Chat messages are saved locally in the browser on the current device.
+- Chat messages are saved locally in the browser on the current device.\n- When online, chat requests are sent to the free, rate-limited Pollinations Classic API without an API key. Do not send passwords, personal details, or confidential information.\n- Offline mode saves messages but cannot generate AI replies.
 - The interface shows whether the device is online or offline.
 
 ### Install on iPhone
