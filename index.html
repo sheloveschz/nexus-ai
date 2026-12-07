@@ -209,5 +209,6 @@
   restoreConversation();updateNetworkStatus();window.addEventListener('online',updateNetworkStatus);window.addEventListener('offline',updateNetworkStatus);
   if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('NEXUS offline setup unavailable',error)));}
 </script>
+  <script type="module" src="./offline.js"></script>
 </body>
 </html>
